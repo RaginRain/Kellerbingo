@@ -64,6 +64,7 @@ export default function App() {
   const [isProcessing, setIsProcessing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [debugImage, setDebugImage] = useState<string | null>(null);
+  const [manualDraftId, setManualDraftId] = useState<string | null>(null);
   
   // Preview State
   const [previewImage, setPreviewImage] = useState<string | null>(null);
@@ -166,6 +167,27 @@ export default function App() {
       }
   };
 
+
+  const createEmptyTicketGrid = () => Array.from({ length: 3 }, () => Array(6).fill(0));
+
+  const handleAddManualTicket = useCallback(() => {
+    const internalId = generateId();
+
+    setTickets(prev => [
+        ...prev,
+        {
+            id: '',
+            internalId,
+            rows: createEmptyTicketGrid(),
+            isWinner: false,
+        },
+    ]);
+
+    setManualDraftId(internalId);
+    setError(null);
+    setDebugImage(null);
+  }, []);
+
   const handleAddNumber = useCallback((num: number) => {
     if (drawnNumbers.includes(num)) return;
     setDrawnNumbers(prev => [...prev, num]);
@@ -199,6 +221,7 @@ export default function App() {
         }
         return t;
     }));
+    setManualDraftId(prev => prev === internalId ? null : prev);
   }, []);
 
   const handleResetGameRequest = () => {
@@ -305,6 +328,7 @@ export default function App() {
            <h1 className="font-bold text-slate-800 text-lg">Bingo Master</h1>
         </div>
         <div className="flex gap-2">
+            <button onClick={handleAddManualTicket} className="text-xs font-semibold text-emerald-700 px-3 py-2 bg-emerald-50 rounded hover:bg-emerald-100 transition-colors">+ Manuell</button>
             {tickets.length > 0 && (
                 <button onClick={handleResetGameRequest} className="text-xs font-semibold text-blue-600 px-3 py-2 bg-blue-50 rounded hover:bg-blue-100 transition-colors">Reset</button>
             )}
@@ -350,8 +374,15 @@ export default function App() {
                     <div className="w-20 h-20 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4">
                         <svg className="w-10 h-10 text-slate-300" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" /></svg>
                     </div>
-                    <p className="text-slate-500 font-medium">Noch keine Scheine gescannt.</p>
-                    <p className="text-slate-400 text-sm mt-1">Klicke auf die Kamera, um zu starten.</p>
+                    <p className="text-slate-500 font-medium">Noch keine Scheine vorhanden.</p>
+                    <p className="text-slate-400 text-sm mt-1">Klicke auf die Kamera oder füge direkt manuell einen Schein hinzu.</p>
+                    <button
+                        type="button"
+                        onClick={handleAddManualTicket}
+                        className="mt-4 inline-flex items-center justify-center rounded-lg bg-emerald-600 px-4 py-2 text-sm font-bold text-white shadow-sm transition-colors hover:bg-emerald-700"
+                    >
+                        + Schein manuell hinzufügen
+                    </button>
                 </div>
             )}
 
@@ -371,6 +402,7 @@ export default function App() {
                         drawnNumbers={drawnSet}
                         onDelete={handleDeleteTicketRequest}
                         onUpdate={handleUpdateTicket}
+                        initiallyEditing={manualDraftId === ticket.internalId}
                     />
                 ))}
             </div>

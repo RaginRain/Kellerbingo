@@ -6,10 +6,11 @@ interface TicketCardProps {
   drawnNumbers: Set<number>;
   onDelete: (id: string) => void;
   onUpdate?: (internalId: string, newRows: number[][], newTicketId: string) => void;
+  initiallyEditing?: boolean;
 }
 
-export const TicketCard: React.FC<TicketCardProps> = ({ ticket, drawnNumbers, onDelete, onUpdate }) => {
-  const [isEditing, setIsEditing] = useState(false);
+export const TicketCard: React.FC<TicketCardProps> = ({ ticket, drawnNumbers, onDelete, onUpdate, initiallyEditing = false }) => {
+  const [isEditing, setIsEditing] = useState(initiallyEditing);
   const [editGrid, setEditGrid] = useState<number[][]>(ticket.rows || []);
   const [editId, setEditId] = useState<string>(ticket.id || '');
 
@@ -18,6 +19,12 @@ export const TicketCard: React.FC<TicketCardProps> = ({ ticket, drawnNumbers, on
       setEditGrid(ticket.rows || []);
       setEditId(ticket.id || '');
   }, [ticket]);
+
+  useEffect(() => {
+      if (initiallyEditing) {
+          setIsEditing(true);
+      }
+  }, [initiallyEditing]);
 
   // Check wins per row (must have >0 ink and be fully drawn)
   const rowWins = useMemo(() => {
@@ -32,17 +39,17 @@ export const TicketCard: React.FC<TicketCardProps> = ({ ticket, drawnNumbers, on
 
   const toggleEdit = () => {
     if (isEditing && onUpdate) {
-        onUpdate(ticket.internalId, editGrid, editId);
+        const normalizedTicketId = editId.trim() || 'Manuell';
+        onUpdate(ticket.internalId, editGrid, normalizedTicketId);
+        setEditId(normalizedTicketId);
     }
     setIsEditing(!isEditing);
   };
 
   const handleCellChange = (rowIndex: number, colIndex: number, valStr: string) => {
-      const val = parseInt(valStr);
-      if (isNaN(val)) return;
-      
       const newGrid = [...editGrid.map(r => [...r])];
-      newGrid[rowIndex][colIndex] = val;
+      const val = parseInt(valStr, 10);
+      newGrid[rowIndex][colIndex] = valStr === '' || isNaN(val) ? 0 : val;
       setEditGrid(newGrid);
   };
 
@@ -59,17 +66,19 @@ export const TicketCard: React.FC<TicketCardProps> = ({ ticket, drawnNumbers, on
       {/* Header */}
       <div className="flex justify-between items-start mb-3">
         <div className="flex flex-col">
-            <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Schein ID</span>
+            <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Schein-Nr.</span>
             {isEditing ? (
                 <input 
                     type="text" 
                     value={editId}
                     onChange={(e) => setEditId(e.target.value)}
-                    className="font-bold text-slate-800 border-b border-blue-500 outline-none w-24 bg-transparent"
+                    className="font-bold text-slate-800 border-b border-blue-500 outline-none w-32 bg-transparent placeholder:text-slate-300"
+                    placeholder="Schein-Nr."
+                    aria-label="Schein-Nummer"
                     autoFocus
                 />
             ) : (
-                <span className="font-bold text-slate-700">{ticket.id}</span>
+                <span className="font-bold text-slate-700">{ticket.id || 'Manuell'}</span>
             )}
         </div>
         
@@ -122,9 +131,13 @@ export const TicketCard: React.FC<TicketCardProps> = ({ ticket, drawnNumbers, on
                         {isEditing ? (
                             <input 
                                 type="number" 
-                                value={num}
+                                inputMode="numeric"
+                                min="0"
+                                max="99"
+                                value={num === 0 ? '' : num}
+                                placeholder="0"
                                 onChange={(e) => handleCellChange(rIdx, cIdx, e.target.value)}
-                                className="w-full h-full text-center bg-transparent outline-none p-0"
+                                className="w-full h-full text-center bg-transparent outline-none p-0 placeholder:text-slate-300"
                             />
                         ) : (
                             <>
