@@ -1,23 +1,30 @@
 {
-  "name": "bingo-master",
+  "name": "kellerbingo",
   "private": true,
   "version": "1.0.0",
   "type": "module",
+  "description": "Offline Kellerbingo ticket scanner: detect tickets in a photo, OCR the numbers, track drawn numbers and find the closest-to-win tickets.",
   "scripts": {
+    "setup:tess": "node scripts/setup-tess.mjs",
+    "postinstall": "node scripts/setup-tess.mjs",
     "dev": "vite",
-    "build": "tsc && vite build",
-    "preview": "vite preview"
+    "build": "tsc -b && vite build",
+    "preview": "vite preview --host"
   },
   "dependencies": {
-    "react": "^18.2.0",
-    "react-dom": "^18.2.0",
-    "tesseract.js": "^5.1.0"
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "tesseract.js": "^5.1.1"
   },
   "devDependencies": {
-    "@types/react": "^18.2.66",
-    "@types/react-dom": "^18.2.22",
-    "@vitejs/plugin-react": "^4.2.1",
-    "typescript": "^5.2.2",
-    "vite": "^5.2.0"
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.4",
+    "autoprefixer": "^10.4.20",
+    "postcss": "^8.4.49",
+    "tailwindcss": "^3.4.17",
+    "typescript": "^5.6.3",
+    "vite": "^5.4.11",
+    "vite-plugin-pwa": "^0.21.1"
   }
 }
