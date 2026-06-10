@@ -1,1 +1,0 @@
-{"root":["./src/app.tsx","./src/main.tsx","./src/types.ts","./src/components/confirmdialog.tsx","./src/components/drawnnumberspanel.tsx","./src/components/gridaligner.tsx","./src/components/ticketcard.tsx","./src/components/ticketeditor.tsx","./src/lib/bingo.ts","./src/lib/detect.ts","./src/lib/image.ts","./src/lib/ocr.ts","./src/lib/storage.ts"],"version":"5.9.3"}
